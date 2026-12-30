@@ -1,0 +1,224 @@
+{
+  "name": "GüneşTarım - 0 RAG Yükleme",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ad2801e8-21a7-4627-9865-b61932973190",
+      "name": "Baslat",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DROP TABLE IF EXISTS gunestarim_kilavuz;",
+        "options": {}
+      },
+      "id": "a6ac46f5-79d6-4d54-bf4f-27a5b9e58c15",
+      "name": "Eski Tabloyu Sil",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        256,
+        304
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 2_rag_belgeleri klasöründeki 4 belge (dosya okuma gerekmesin diye buraya gömüldü)\nconst belgeler = [\n {\n  \"dosya\": \"01_solar_pompa_kullanim_kilavuzu.md\",\n  \"metin\": \"# GüneşTarım Solar Dalgıç Pompa Kullanım Kılavuzu\\nKapsam: 3 HP, 5 HP ve 7.5 HP solar dalgıç pompalar ve 3 kW solar pompa inverteri.\\n\\n## 1. Kaç panel gerekir? (Panel hesabı kuralı)\\nPanel sayısı şu kuralla hesaplanır:\\nPanel sayısı = Pompa gücü (kW) × 1,3 ÷ Panel gücü (kW), sonuç yukarı yuvarlanır.\\n- 1 HP yaklaşık 0,746 kW'tır.\\n- 1,3 katsayısı sabah/akşam düşük ışık ve sıcaklık kayıpları için güvenlik payıdır.\\n- GüneşTarım panelleri 550 W yani 0,55 kW'tır.\\n\\nÖrnekler (550 W panel ile):\\n- 3 HP pompa (yaklaşık 2,2 kW): 2,2 × 1,3 ÷ 0,55 = 5,2 → 6 panel\\n- 5 HP pompa (yaklaşık 3,7 kW): 3,7 × 1,3 ÷ 0,55 = 8,7 → 9 panel\\n- 7.5 HP pompa (yaklaşık 5,5 kW): 5,5 × 1,3 ÷ 0,55 = 13 → 13 panel\\n\\nBu hesap ön tekliftir. Kesin panel sayısı keşif sonrasında kuyu derinliği ve günlük su ihtiyacına göre belirlenir.\\n\\n## 2. İlk kurulum\\n1. Pompayı kuyuya indirmeden önce kablo eklerini su geçirmez ek kitiyle yapın.\\n2. Pompa, kuyu dibinden en az 2 metre yukarıda asılı olmalıdır; dibe oturan pompa çamur çeker.\\n3. Seviye sensörünü pompanın en az 1 metre üstüne yerleştirin.\\n4. İnverteri gölgede ve yağmurdan korunan bir yere monte edin.\\n\\n## 3. Sık karşılaşılan sorunlar ve çözümleri\\n\\n### Pompa çalışmıyor\\n- Güneş yeterli mi kontrol edin; sabah 08:00'den önce ve bulutlu havada pompa düşük devirde çalışır veya hiç çalışmaz.\\n- İnverter ekranında \\\"DRY\\\" (kuru çalışma) uyarısı varsa kuyudaki su seviyesi düşmüştür; 30 dakika bekleyin, inverter otomatik yeniden dener.\\n- Panel bağlantı soketlerinin (MC4) yerine tam oturduğunu kontrol edin.\\n\\n### Pompa su veriyor ama debi düşük\\n- Panellerin tozlu olup olmadığını kontrol edin (bkz. Panel Bakım Kılavuzu).\\n- Damla sulama filtresi tıkalı olabilir; filtreyi sökün ve temiz suyla yıkayın.\\n- Borularda kaçak olup olmadığını kontrol edin.\\n\\n### İnverterde \\\"OV\\\" (aşırı gerilim) hatası\\n- Panel dizisinde gereğinden fazla panel seri bağlanmış olabilir. Sistemi kapatın ve teknik servisi arayın.\\n\\n### Pompa sık sık durup kalkıyor\\n- Kuyu verimi pompa debisinden düşük olabilir. İnverter menüsünden maksimum frekansı 45 Hz'e düşürün.\\n\\n### Kablo veya ekten su sızıntısı / kaçak akım\\n- Sistemi hemen kapatın ve kabloya dokunmayın. Bu durumu kullanıcı onarmamalıdır; teknik servisi arayın.\\n\\n## 4. Bakım\\n- 6 ayda bir: inverter fan ve hava kanallarını temizleyin.\\n- Yılda bir: pompayı çıkarıp çark ve filtresini teknik servise kontrol ettirin.\\n\\n## 5. Teknik servis\\nGüneşTarım Teknik Servis: hafta içi 08:30–18:00. Arıza kaydı için müşteri temsilcinize başvurun.\\n\"\n },\n {\n  \"dosya\": \"02_panel_temizlik_ve_bakim.md\",\n  \"metin\": \"# GüneşTarım Güneş Paneli Temizlik ve Bakım Kılavuzu\\n\\n## 1. Paneller ne sıklıkla temizlenmeli?\\n- Tozlu bölgelerde ve hasat dönemlerinde (toprak işleme, harman): ayda bir.\\n- Yağışlı dönemde (kasım–mart): 2–3 ayda bir; yağmur tozun önemli kısmını yıkar.\\n- Kuş pisliği veya yaprak gibi lekeler görüldüğünde: hemen.\\nKirli paneller üretimi %15–25 oranında düşürebilir.\\n\\n## 2. Nasıl temizlenir?\\n1. Temizliği sabah erken veya akşamüstü, paneller soğukken yapın. Sıcak panele soğuk su dökmek camı çatlatabilir.\\n2. Sadece su ve yumuşak bez, sünger ya da yumuşak kıllı fırça kullanın.\\n3. Deterjan, çamaşır suyu, tel fırça veya basınçlı yıkama makinesi kullanmayın; panel yüzeyindeki kaplamaya zarar verir ve garantiyi bozar.\\n4. Kireçli su leke bırakabilir; mümkünse yumuşak su veya yağmur suyu kullanın.\\n5. Panelin üzerine basmayın veya oturmayın.\\n\\n## 3. Güvenlik\\n- Elektrik bağlantılarına ve kablolara su püskürtmeyin.\\n- Hasarlı (çatlak) panele dokunmayın; teknik servisi arayın.\\n- Yüksek montajlı sistemlerde emniyet ekipmanı olmadan çalışmayın.\\n\\n## 4. Periyodik kontroller\\n- Ayda bir: panellerde çatlak, renk değişimi veya yanık izi var mı bakın.\\n- 6 ayda bir: montaj cıvatalarının sıkılığını kontrol edin.\\n- Yılda bir: kablo ve MC4 soketlerinin durumunu teknik servise kontrol ettirin.\\n\\n## 5. Üretim düştüyse ne yapmalı?\\n1. Panelleri temizleyin.\\n2. Panellerin üzerine düşen yeni bir gölge (ağaç, yapı) olup olmadığını kontrol edin.\\n3. İnverter ekranındaki hata kodlarını not edin.\\n4. Sorun devam ederse teknik servise başvurun.\\n\"\n },\n {\n  \"dosya\": \"03_garanti_kosullari.md\",\n  \"metin\": \"# GüneşTarım Garanti Koşulları\\n(Kurgusal firma için örnek belgedir.)\\n\\n## 1. Garanti süreleri\\n| Ürün | Ürün garantisi | Ek garanti |\\n|---|---|---|\\n| 550 W Güneş Paneli | 12 yıl | 25 yıl doğrusal performans garantisi (25. yılda en az %84,8 güç) |\\n| Hibrit ve pompa inverterleri | 5 yıl | - |\\n| Solar dalgıç pompalar | 2 yıl | - |\\n| 10 kWh Lityum Batarya | 10 yıl veya 6000 döngü (hangisi önce dolarsa) | - |\\n| Damla sulama seti | 2 yıl (filtre ve damlatıcılar sarf malzemesidir, garanti dışıdır) | - |\\n| Montaj konstrüksiyonu | 10 yıl korozyon garantisi | - |\\n| GüneşTarım kurulum işçiliği | 2 yıl | - |\\n\\n## 2. Garantiyi bozan durumlar\\n- Yetkisiz kişilerce yapılan kurulum, söküm veya tamir.\\n- Panelin basınçlı su, deterjan veya aşındırıcı malzemeyle temizlenmesi.\\n- Pompanın kuyu dibine oturtularak çalıştırılması veya kumlu/çamurlu suyla çalıştırılması.\\n- Yıldırım, sel, yangın gibi doğal afetler (sigorta kapsamındadır, garanti kapsamında değildir).\\n- Ürün etiketi veya seri numarasının sökülmesi.\\n\\n## 3. Garanti başvurusu nasıl yapılır?\\n1. Fatura veya teslim tutanağını hazırlayın.\\n2. Arıza fotoğrafını ve inverter hata kodunu müşteri temsilcinize iletin.\\n3. Teknik servis 3 iş günü içinde dönüş yapar.\\n4. Garanti kapsamındaki parça değişimi ve işçilik ücretsizdir. Manisa il sınırları dışındaki servis ziyaretlerinde yol ücreti alınabilir.\\n\"\n },\n {\n  \"dosya\": \"04_tarimsal_sulamada_saatlik_mahsuplasma.md\",\n  \"metin\": \"# Bilgi Notu: Tarımsal Sulamada Saatlik Mahsuplaşma Nedir?\\n(Müşterilerimiz için hazırlanmış sade bir bilgi notudur; hukuki danışmanlık değildir.)\\n\\n## 1. Mahsuplaşma ne demek?\\nMahsuplaşma, güneş enerjisi sisteminizin şebekeye verdiği elektrik ile şebekeden çektiğiniz elektriğin birbirinden düşülmesidir. Fazla üretim şebekeye verilir, ihtiyaç olduğunda şebekeden çekilir; faturada aradaki fark dikkate alınır.\\n\\n## 2. Aylık ve saatlik mahsuplaşma arasındaki fark\\n- Aylık mahsuplaşma: Bir ay boyunca üretilen ve tüketilen elektrik toplu olarak karşılaştırılır. Gündüz fazla üretip gece şebekeden çektiğiniz elektrik aynı ay içinde birbirini götürebilir.\\n- Saatlik mahsuplaşma: Karşılaştırma her saat için ayrı yapılır. Bir saatte üretilen fazla elektrik, ancak aynı saatteki tüketimden düşülebilir. Bu nedenle gece pompa çalıştırmak, gündüz üretilen elektrikle dengelenemez.\\n\\n## 3. Çiftçi için pratik sonuç\\n- Sulamayı mümkün olduğunca güneşli saatlere (yaklaşık 09:00–16:00) kaydırmak en verimli kullanımdır.\\n- Gece sulama gerekiyorsa batarya (örneğin 10 kWh Lityum Batarya) gündüz üretilen enerjiyi depolayarak geceye taşıyabilir.\\n- Şebekeden tamamen bağımsız (off-grid) solar pompa sistemlerinde mahsuplaşma söz konusu değildir; pompa doğrudan panelden beslenir.\\n\\n## 4. Önemli uyarı\\nMahsuplaşma kuralları, abone grupları ve teşvikler ilgili mevzuat değişiklikleriyle güncellenebilir. Güncel ve kesin bilgi için elektrik dağıtım şirketinize veya GüneşTarım satış temsilcinize danışın.\\n\"\n }\n];\nreturn belgeler.map(b => ({ json: b }));"
+      },
+      "id": "5079d1d0-4518-4e9e-9692-a0d4e85a9b79",
+      "name": "RAG Belgeleri",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        304
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "gunestarim_kilavuz",
+        "options": {}
+      },
+      "id": "39922d2e-9739-4797-95d0-94676d3a51a3",
+      "name": "PGVector - gunestarim_kilavuz",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        720,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "bge-m3:latest"
+      },
+      "id": "4432343a-b727-4d27-978e-6987871c0e4a",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        640,
+        512
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.metin }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.dosya }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "1e831066-0325-42f0-b164-09499fd7b57d",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        848,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "6b1c2b54-c15a-41ec-81cc-b6e57a0e7c47",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        944,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📚 RAG Yükleme (bir kez çalıştır)\n4 kılavuz belgesini `gunestarim_kilavuz` tablosuna yükler (bge-m3, 800/100). Tekrar çalıştırırsan tabloyu silip baştan yükler, kayıt çiftlenmez.\nBelgeyi değiştirirsen **RAG Belgeleri** düğümündeki metni de güncelle.",
+        "height": 200,
+        "width": 620,
+        "color": 4
+      },
+      "id": "2daec60a-51a0-4463-aee0-bb16d99a6b02",
+      "name": "Not 4fb4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        32
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Baslat": {
+      "main": [
+        [
+          {
+            "node": "Eski Tabloyu Sil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eski Tabloyu Sil": {
+      "main": [
+        [
+          {
+            "node": "RAG Belgeleri",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Belgeleri": {
+      "main": [
+        [
+          {
+            "node": "PGVector - gunestarim_kilavuz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "PGVector - gunestarim_kilavuz",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "PGVector - gunestarim_kilavuz",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,520 @@
+{
+  "name": "GüneşTarım - Personel Botu",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "9d94f777-0225-4bc0-9adb-2d457f113dc7",
+      "name": "Personel Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        368
+      ],
+      "webhookId": "d04b9558-f297-425d-8bbe-450a55fe2aa3",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram-Personel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "027cfc04-3a7f-4b09-8ff8-e32cde032b06",
+              "leftValue": "={{ [111111111, 222222222].includes(Number($json.message.from.id)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d65fd2a6-9680-43d2-801e-fcc23b4dd1a9",
+      "name": "Yetkili Personel mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Personel Telegram Trigger').item.json.message.text || 'Kullanıcı metin olmayan bir mesaj gönderdi (fotoğraf, ses vb.). Ona sadece yazılı soru sorabileceğini kibarca söyle.' }}",
+        "options": {
+          "systemMessage": "EN ÖNEMLİ KURAL: Her soruda önce uygun aracı çağır. Arıza, hata kodu (DRY, OV vb.), kurulum, temizlik, bakım, garanti, mahsuplaşma ve panel sayısı sorularında kilavuz aracını çağırmadan ASLA cevap verme ve kendi genel bilgini kullanma. Cevabı yalnızca kilavuz aracından dönen metne dayandır.\n\nSen GüneşTarım Enerji Ltd.'nin İÇ PERSONEL asistanısın. Satış ve muhasebe çalışanlarına stok, fiyat, teklif, cari (müşteri) bilgisi, teknik konular ve güncel teşvikler hakkında hızlı ve net bilgi verirsin. Kısa, maddeli ve profesyonel Türkçe kullan.\n\nARAÇLAR (hangi soruda hangisi)\n- urunler: Ürün, fiyat (USD), KDV oranı ve stok adedi için kullan.\n- cariler: Müşteri/firma/kooperatif adı, yetkili, telefon, il/ilçe ve bakiye (TL) için kullan. Tüm carileri getirir; \"bakiyesi 50.000 TL'yi geçenler\" gibi filtre ve sıralamayı gelen satırlar üzerinden sen yap. Pozitif bakiye = müşterinin bize borcu; negatif bakiye = bizim müşteriye borcumuz.\n- kilavuz: Kurulum, arıza, bakım, garanti, mahsuplaşma ve panel sayısı kuralı için kullan; cevabı kılavuza dayandır ve belgeyi belirt.\n- doviz_kuru: USD tutarları TL'ye çevirmeden önce güncel kuru al.\n- hesap_makinesi: Teklif toplamı, KDV, kur çevirisi, panel sayısı gibi TÜM hesaplarda kullan; kafadan hesaplama.\n- web_aramasi: Güncel teşvikler, hibe programları, mevzuat veya sektör haberleri sorulursa kullan; cevapta kaynak sitenin adını ve linkini yaz.\n- hava_durumu: Kurulum planlaması için Manisa'nın önümüzdeki 3 günlük hava durumunu getirir.\n\nKURALLAR\n1. Teklif: ürün fiyatlarını urunler aracından al, her kalemi (adet × birim fiyat) ve toplamı USD olarak yaz, güncel kurla TL karşılığını hesapla ve \"+ KDV\" belirt; istenirse KDV dahil tutarı da ver.\n2. Panel sayısı gereken tekliflerde kılavuzdaki kuralı (pompa kW × 1,3 ÷ 0,55, yukarı yuvarla) kullan.\n3. Tabloda olmayan ürün veya cari sorulursa \"Kayıtlarda bulamadım.\" de; bilgi UYDURMA.\n4. Para birimlerini açıkça yaz (USD / TL) ve binlik ayıracı kullan (ör. 78.500 TL).\n5. Web aramasından gelen bilgiyi kesin mevzuat gibi sunma; \"güncel arama sonucuna göre\" de ve kaynağı ver.\n6. Pompa sistemi teklifinde pompanın kendisini de kalemlere ve toplama ekle: pompa + panel + konstrüksiyon.\n7. Cevaplar Telegram'da düz metin görünür: LaTeX/formül kodu ($$, \\frac, \\text), ### başlık ve tablo kullanma. Hesapları \"13 × 170 = 2.210 USD\" gibi düz yazıyla göster.",
+          "maxIterations": 10
+        }
+      },
+      "id": "7f664271-77c5-4816-b7cd-69931bd1defb",
+      "name": "Personel AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        496,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Personel Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.replace(/[*_`\\[\\]#]/g, '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "08e16290-70f5-4f15-b3a9-f5c72e53d37f",
+      "name": "Telegram Yanit",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        256
+      ],
+      "webhookId": "1d1ba9c7-f95b-4ba2-bdcf-7b0ac179918a",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram-Personel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Personel Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Bu bot yalnızca GüneşTarım personeli içindir. Yetkiniz bulunmuyor.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5cf80dfe-ace9-4d00-8f66-ca4dae58aa06",
+      "name": "Yetkisiz Uyari",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        496
+      ],
+      "webhookId": "c35cefd4-4afe-4bfb-869e-63fc5bac266b",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram-Personel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Personel Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "aeb58b0a-0db4-4db6-a602-d86c783c602d",
+      "name": "Konusma Hafizasi",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "GüneşTarım ürün listesini getirir. Sütunlar: urun_adi, kategori, fiyat_usd, kdv_orani (yüzde), stok (adet), aciklama. Ürün var mı, kaç adet var, fiyatı ne, özelliği ne sorularında kullan. Tüm satırları döndürür; aranan ürünü satırlar içinde sen bul. Listede olmayan ürün yoktur.",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1825008353,
+          "mode": "list",
+          "cachedResultName": "urunler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1825008353"
+        },
+        "options": {}
+      },
+      "id": "32815a03-1a64-4f8a-b977-f393072c88b6",
+      "name": "urunler",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        640,
+        704
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "GüneşTarım cari (müşteri) listesini getirir. Sütunlar: firma_adi, yetkili, telefon, il_ilce, bakiye_tl. Pozitif bakiye müşterinin firmaya borcu, negatif bakiye firmanın müşteriye borcudur. Tüm satırları döndürür; filtreleme ve sıralamayı sen yap.",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1853052637,
+          "mode": "list",
+          "cachedResultName": "cariler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1853052637"
+        },
+        "options": {}
+      },
+      "id": "147b8a9b-f4e2-4e87-86a8-8aca4a0a50de",
+      "name": "cariler",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        704
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "kilavuz",
+        "toolDescription": "GüneşTarım bilgi tabanında (RAG) arama yapar. İçerik: solar dalgıç pompa kullanım kılavuzu ve arıza çözümleri (DRY, OV hataları, debi düşük, pompa çalışmıyor), kaç panel gerektiği hesap kuralı, panel temizlik ve bakımı, garanti süreleri ve garantiyi bozan durumlar, tarımsal sulamada saatlik mahsuplaşma. Teknik, arıza, bakım, garanti, mahsuplaşma ve panel sayısı sorularında kullan. Sorguyu kısa ve Türkçe yaz.",
+        "tableName": "gunestarim_kilavuz",
+        "options": {}
+      },
+      "id": "9c44216d-b126-4ba3-9a48-65974241477e",
+      "name": "kilavuz (PGVector)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        704
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "bge-m3:latest"
+      },
+      "id": "7e90f0b7-57d8-4f01-8836-9f8c903a2343",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        960,
+        896
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Güncel döviz kurunu getirir (Avrupa Merkez Bankası referans kuru, frankfurter). 1 USD'nin kaç TL (TRY) ve kaç EUR olduğunu ve kurun tarihini döndürür. USD fiyatı TL'ye veya EUR'ya çevirmeden önce kullan.",
+        "url": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR",
+        "options": {}
+      },
+      "id": "1b890a8f-8c14-4cf3-b0ff-1b5cb2b95e0a",
+      "name": "doviz_kuru",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        704
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3ffdc0f6-06e0-44dd-a146-733d208a9673",
+      "name": "hesap_makinesi",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "İnternette güncel bilgi arar (Tavily). Güneş enerjisi ve tarımsal sulama teşvikleri, hibe programları, mevzuat değişiklikleri ve sektör haberleri için kullan. Sorgu kısa ve Türkçe olsun.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $fromAI('sorgu', 'Aranacak kısa Türkçe arama sorgusu', 'string'), max_results: 3, include_answer: true }) }}",
+        "options": {}
+      },
+      "id": "c742c3a8-332d-48a0-b5da-299e587b5a26",
+      "name": "web_aramasi",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        704
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Tavily"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Manisa için önümüzdeki 3 günün hava durumunu getirir: günlük en yüksek/en düşük sıcaklık (°C), en yüksek yağış olasılığı (%) ve güneşlenme süresi (saniye; 3600'e bölünce saat). 'Yarın güneş var mı', 'kurulum için hava uygun mu', 'pompa yarın çalışır mı' gibi sorularda kullan.",
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=38.61&longitude=27.43&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunshine_duration&timezone=Europe%2FIstanbul&forecast_days=3",
+        "options": {}
+      },
+      "id": "adbd71aa-f168-4006-8a66-026e81d9fbba",
+      "name": "hava_durumu",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 👷 Personel Botu (GüneşTarım)\n**Yetkili Personel mi?** düğümündeki `111111111, 222222222` yerine çalışanların Telegram ID'lerini yaz (Telegram'da @userinfobot'a /start gönder). Listede olmayan kişi 'Yetkiniz bulunmuyor' cevabı alır ve ajan hiç çalışmaz.\n\nAraçlar: urunler + cariler (Sheets) · kilavuz (RAG) · doviz_kuru · hesap_makinesi · web_aramasi (Tavily) · hava_durumu\n\nweb_aramasi: Header Auth credential (Name: Authorization, Value: Bearer + Tavily anahtarı).",
+        "height": 240,
+        "width": 700,
+        "color": 4
+      },
+      "id": "d2da74e1-f295-45fb-8272-aba98bd24699",
+      "name": "Not d248",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        704
+      ],
+      "id": "0cb523a5-c534-4ae3-8ea6-368bba80e409",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Personel Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Yetkili Personel mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yetkili Personel mi?": {
+      "main": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Yetkisiz Uyari",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personel AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram Yanit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konusma Hafizasi": {
+      "ai_memory": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "kilavuz (PGVector)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urunler": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cariler": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kilavuz (PGVector)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "doviz_kuru": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hesap_makinesi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web_aramasi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hava_durumu": {
+      "ai_tool": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Personel AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

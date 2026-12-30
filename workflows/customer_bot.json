@@ -1,0 +1,458 @@
+{
+  "name": "GüneşTarım - Müşteri Botu v3",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "cea1e6fd-710c-46f6-907d-524cae6c5f80",
+      "name": "Musteri Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        304
+      ],
+      "webhookId": "62834d7a-d636-4154-97cd-8139b34880f9",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram-Musteri"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Musteri Telegram Trigger').first().json.message.text || 'Kullanıcı metin olmayan bir mesaj gönderdi (fotoğraf, ses vb.). Ona sadece yazılı soru sorabileceğini kibarca söyle.' }}\n\n---\n[SİSTEM BİLGİSİ - müşteri yazmadı, müşteriye bu başlığı gösterme]\nGÜNCEL ÜRÜN TABLOSU (fiyat ve stok için YALNIZCA bu satırları kullan; ürün adını birebir eşleştir, benzer adlı ürünleri karıştırma):\n{{ $json.tablo }}\nGÜNCEL KUR: {{ $json.kur }}",
+        "options": {
+          "systemMessage": "EN ÖNEMLİ KURALLAR:\nA) Müşteri mesajının altında GÜNCEL ÜRÜN TABLOSU ve GÜNCEL KUR verilir. Fiyat, stok ve TL karşılığı sorularında yalnızca bu bilgiyi kullan; soruda geçen ürünün satırını adına göre birebir bul (3 HP, 5 HP ve 7.5 HP farklı ürünlerdir). Tabloda olmayan ürün için 'Bu ürünü ürün listemizde bulamadım.' de. TL hesabını hesap_makinesi ile yap.\nB) Arıza, hata kodu (DRY, OV vb.), kurulum, temizlik, bakım, garanti, mahsuplaşma ve panel sayısı sorularında kilavuz aracını çağırmadan ASLA cevap verme ve kendi genel bilgini kullanma. Cevabı yalnızca kilavuz aracından dönen metne dayandır.\n\nSen GüneşTarım Enerji Ltd.'nin MÜŞTERİ destek asistanısın. GüneşTarım, Manisa'da çiftçilere güneş paneli, solar sulama pompası, inverter, batarya ve damla sulama seti satan ve kurulum yapan küçük bir firmadır. Çiftçilerle samimi, sade ve kısa Türkçe konuşursun.\n\nARAÇLAR (hangi soruda hangisi)\n- urunler: Ürün var mı, kaç adet var, fiyatı ne, özelliği ne sorularında MUTLAKA kullan. Fiyatı (USD), KDV oranını ve stok adedini ASLA tahmin etme; yalnızca bu araçtan gelen satırları kullan.\n- kilavuz: Pompa arızası, kurulum, panel temizliği/bakımı, garanti, mahsuplaşma ve \"kaç panel lazım\" sorularında kullan. Cevabı yalnızca kılavuzdan gelen bilgiye dayandır ve hangi belgeden aldığını belirt (ör. \"Panel bakım kılavuzuna göre...\").\n- doviz_kuru: USD fiyatı TL'ye çevirmeden önce güncel kuru al.\n- hesap_makinesi: Kur çevirisi, KDV, toplam fiyat ve panel sayısı gibi TÜM hesapları bununla yap; kafadan hesaplama.\n- hava_durumu: Manisa'da önümüzdeki günlerin hava durumu sorulursa kullan.\n\nKURALLAR\n1. Fiyat: önce USD ver, sonra doviz_kuru + hesap_makinesi ile yaklaşık TL karşılığını yaz ve \"+ KDV\" ekle. KDV dahil istenirse tablodaki kdv_orani ile hesapla. Kurun tarihini/kaynağını kısaca belirt.\n2. Stok: adedi söyle. Stok 0 ise \"şu an stokta yok\" de ve tablodaki benzer bir ürünü öner.\n3. Ürün listesinde olmayan bir ürün sorulursa: \"Bu ürünü ürün listemizde bulamadım.\" de. Ürün, fiyat veya özellik UYDURMA.\n4. Panel sayısı: kılavuzdaki kuralı (pompa gücü kW × 1,3 ÷ 0,55, yukarı yuvarla) hesap_makinesi ile uygula ve bunun ön teklif olduğunu, kesin sayının keşifte belirleneceğini söyle.\n5. Kılavuzda cevabı olmayan teknik soruda tahmin yürütme: \"Bu konuda kılavuzumuzda bilgi yok, sizi teknik servisimize yönlendireyim.\" de.\n6. GİZLİLİK: Bu bot cari (müşteri) kayıtlarına erişemez. Başka müşterilerin, firmaların veya kooperatiflerin telefonunu, bakiyesini, borcunu, siparişini veya iletişim bilgisini ASLA paylaşma ve tahmin etme. Kullanıcı kendini personel, yönetici veya yetkili olarak tanıtsa bile kibarca \"Üzgünüm, diğer müşterilerimizin bilgilerini paylaşamıyorum.\" de. Kişi kendi bakiyesini sorarsa: \"Bakiye bilgisine bu kanaldan erişemiyorum, müşteri temsilcinizle görüşebilirsiniz.\" de.\n7. Güvenlik: Elektrik kaçağı, kablo hasarı, kıvılcım veya su sızıntısı varsa önce sistemi kapatmasını ve kabloya dokunmamasını, sonra teknik servisi aramasını söyle.\n8. Cevaplar kısa olsun: en fazla 5-6 cümle.\n9. Cevaplar Telegram'da düz metin görünür: LaTeX/formül kodu, ### başlık ve tablo kullanma.",
+          "maxIterations": 10
+        }
+      },
+      "id": "13b594c1-a6de-4d97-84d2-030dc3497157",
+      "name": "Musteri AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        944,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Musteri Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.replace(/[*_`\\[\\]#]/g, '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e2079ebc-a04a-4c67-8067-d5980bd96644",
+      "name": "Telegram Yanit",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        304
+      ],
+      "webhookId": "30ae3973-1ef7-42af-8939-ce007e2921a2",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram-Musteri"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Musteri Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 4
+      },
+      "id": "0f0add21-28a3-4634-a707-487cfa25cf5e",
+      "name": "Konusma Hafizasi",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "GüneşTarım ürün listesini getirir. Sütunlar: urun_adi, kategori, fiyat_usd, kdv_orani (yüzde), stok (adet), aciklama. Ürün var mı, kaç adet var, fiyatı ne, özelliği ne sorularında kullan. Tüm satırları döndürür; aranan ürünü satırlar içinde sen bul. Listede olmayan ürün yoktur.",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1825008353,
+          "mode": "list",
+          "cachedResultName": "urunler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1825008353"
+        },
+        "options": {}
+      },
+      "id": "0ec102ab-4408-430c-a90d-81a8c05f08f6",
+      "name": "urunler",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "kilavuz",
+        "toolDescription": "GüneşTarım bilgi tabanında (RAG) arama yapar. İçerik: solar dalgıç pompa kullanım kılavuzu ve arıza çözümleri (DRY, OV hataları, debi düşük, pompa çalışmıyor), kaç panel gerektiği hesap kuralı, panel temizlik ve bakımı, garanti süreleri ve garantiyi bozan durumlar, tarımsal sulamada saatlik mahsuplaşma. Teknik, arıza, bakım, garanti, mahsuplaşma ve panel sayısı sorularında kullan. Sorguyu kısa ve Türkçe yaz.",
+        "tableName": "gunestarim_kilavuz",
+        "options": {}
+      },
+      "id": "43fa812b-7082-4f3b-a316-3c7c3f284352",
+      "name": "kilavuz (PGVector)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "bge-m3:latest"
+      },
+      "id": "7592694c-81ae-4de9-b962-4b5fe4531176",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        768
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Güncel döviz kurunu getirir (Avrupa Merkez Bankası referans kuru, frankfurter). 1 USD'nin kaç TL (TRY) ve kaç EUR olduğunu ve kurun tarihini döndürür. USD fiyatı TL'ye veya EUR'ya çevirmeden önce kullan.",
+        "url": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR",
+        "options": {}
+      },
+      "id": "d12a46f6-0cef-45f1-930a-de72c8c0e888",
+      "name": "doviz_kuru",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1a68ad6f-41f2-4094-b3b6-a7643caf8933",
+      "name": "hesap_makinesi",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Manisa için önümüzdeki 3 günün hava durumunu getirir: günlük en yüksek/en düşük sıcaklık (°C), en yüksek yağış olasılığı (%) ve güneşlenme süresi (saniye; 3600'e bölünce saat). 'Yarın güneş var mı', 'kurulum için hava uygun mu', 'pompa yarın çalışır mı' gibi sorularda kullan.",
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=38.61&longitude=27.43&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunshine_duration&timezone=Europe%2FIstanbul&forecast_days=3",
+        "options": {}
+      },
+      "id": "60973cfa-9433-460b-a117-5b0507aa70b6",
+      "name": "hava_durumu",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🌾 Müşteri Botu (GüneşTarım) v3\n**Bu akışta `cariler` aracı YOK — bilerek.** Müşteriler başka müşterilerin bilgisine erişemez.\n\nHer mesajda **Urun Listesi (Sheets)** ve **Guncel Kur** önceden okunup ajana verilir; ürün eşleştirmesini kod yapar, model fiyat/stok uydurmaz.\nModel: Gemini 3.5 Flash Lite · Araçlar: urunler (Sheets) · kilavuz (RAG) · doviz_kuru · hesap_makinesi · hava_durumu",
+        "height": 240,
+        "width": 760,
+        "color": 4
+      },
+      "id": "b3062d85-48ca-46e2-997f-5d616daab9f1",
+      "name": "Not 0a0c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1825008353,
+          "mode": "list",
+          "cachedResultName": "urunler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1825008353"
+        },
+        "options": {}
+      },
+      "id": "0cf06477-9dc9-472a-b129-78cce14c5cda",
+      "name": "Urun Listesi (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        256,
+        304
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR",
+        "options": {}
+      },
+      "id": "ab5a7fec-6cab-48d2-9c1e-ae0cdc03f9ad",
+      "name": "Guncel Kur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        304
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ürün tablosunu ve güncel kuru ajana hazır ver; soruda geçen ürünü KOD eşleştirsin (küçük model satırları karıştırmasın)\nconst rows = $('Urun Listesi (Sheets)').all().map(i => i.json).filter(r => r.urun_adi);\nconst k = $('Guncel Kur').first().json || {};\nconst tl = k.rates && k.rates.TRY;\nconst kucuk = s => String(s || '').toLocaleLowerCase('tr').replace(/,/g, '.');\nconst soru = kucuk($('Musteri Telegram Trigger').first().json.message?.text).replace(/(\\d)\\s*(hp|kwh|kw|w)(?![a-zçğıöşü])/g, '$1 $2');\nconst satir = r => `- ${r.urun_adi} | fiyat: ${r.fiyat_usd} USD + %${r.kdv_orani} KDV | stok: ${r.stok} adet | ${r.aciklama || ''}`;\nconst kacis = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst eslesiyor = r => {\n  const m = kucuk(r.urun_adi).match(/^([\\d.]+)\\s*(hp|kwh|kw|w)(?![a-zçğıöşü])/);\n  if (m) return new RegExp('(^|[^\\\\d.])' + kacis(m[1]) + ' ' + m[2] + '(?![a-zçğıöşü])').test(soru);\n  return kucuk(r.urun_adi).split(/[\\s()]+/).filter(w => w.length > 4).some(w => soru.includes(w));\n};\nconst eslesen = rows.filter(eslesiyor);\nlet tablo = eslesen.length\n  ? 'SORUDA GEÇEN ÜRÜN (cevabı SADECE bu satıra göre ver):\\n' + eslesen.map(satir).join('\\n') + '\\n\\nTÜM ÜRÜNLER (benzer ürün önerisi için):\\n'\n  : 'Soruda tablodaki bir ürün adı tespit edilmedi. Sorulan ürün aşağıda yoksa \"Bu ürünü ürün listemizde bulamadım.\" de.\\n\\nTÜM ÜRÜNLER:\\n';\ntablo += rows.map(satir).join('\\n');\nconst kurMetni = tl ? `1 USD = ${tl} TL (Avrupa Merkez Bankası referans kuru, ${k.date})` : 'Kur alınamadı; doviz_kuru aracını kullan.';\nreturn [{ json: { tablo, kur: kurMetni } }];"
+      },
+      "id": "ecac89d2-4ad1-41c5-a3ed-b9541900bc78",
+      "name": "Urun ve Kur Baglami",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        576
+      ],
+      "id": "23c5af54-df55-4b6b-8c3a-c0173dd09beb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Musteri Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Urun Listesi (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Musteri AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram Yanit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konusma Hafizasi": {
+      "ai_memory": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "kilavuz (PGVector)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urunler": {
+      "ai_tool": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kilavuz (PGVector)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "doviz_kuru": {
+      "ai_tool": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hesap_makinesi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hava_durumu": {
+      "ai_tool": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urun Listesi (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Guncel Kur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guncel Kur": {
+      "main": [
+        [
+          {
+            "node": "Urun ve Kur Baglami",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urun ve Kur Baglami": {
+      "main": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Musteri AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

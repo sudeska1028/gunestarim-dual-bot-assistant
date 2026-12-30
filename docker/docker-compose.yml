@@ -1,0 +1,57 @@
+# GüneşTarım Dual-Bot Assistant — local stack
+# n8n + PostgreSQL/pgvector + ngrok (HTTPS tunnel for Telegram webhooks)
+# Ollama runs natively on the host (bge-m3 embeddings), outside Docker.
+#
+# 1) cp .env.example .env   and fill in your own values
+# 2) docker compose up -d
+# 3) n8n UI: http://localhost:5678   ·   public URL: https://<NGROK_DOMAIN>
+name: rag_dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-ragdb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: rag-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Istanbul
+      - TZ=Europe/Istanbul
+      - N8N_SECURE_COOKIE=false
+      - WEBHOOK_URL=https://${NGROK_DOMAIN}/
+      - N8N_PROXY_HOPS=1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - postgres
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: rag-ngrok
+    restart: unless-stopped
+    command: http --url=${NGROK_DOMAIN} n8n:5678
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    ports:
+      - "4040:4040"
+    depends_on:
+      - n8n
+
+volumes:
+  pg_data:
+  n8n_data:
